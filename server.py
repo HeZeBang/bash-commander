@@ -45,7 +45,7 @@ S = {
     "command": {"type": "string", "description": "Shell command; runs with cwd = root."},
     "timeout": {"type": "number", "description": "Seconds before the command is killed."},
     "session_id": {"type": "string", "description": "Session returned by exec_command."},
-    "chars": {"type": "string", "description": "Input to send; '' polls, '\\u0003' sends SIGINT."},
+    "chars": {"type": "string", "description": "Input to send; empty string polls. Ctrl-C accepts the literal \\u0003 or ^C."},
     "timeout_ms": {"type": "integer", "default": 10000},
     "max_output_bytes": {"type": "integer"},
     "patch": {"type": "string", "description": "Codex-style patch: '*** Begin Patch' ... '*** End Patch'."},

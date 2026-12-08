@@ -13,6 +13,10 @@ from config import Config, ToolError
 
 _sessions: dict[str, "Session"] = {}
 
+# Clients disagree on how to spell Ctrl-C: some send the real U+0003 control
+# character, others the six-character escape sequence "\u0003" (or "^C").
+INTERRUPTS = {"\u0003", "\\u0003", "^C", "\\x03", "\x03"}
+
 
 @dataclass
 class Session:
@@ -139,7 +143,7 @@ def write_stdin(
     if not session:
         raise ToolError("no_session", f"unknown session: {session_id}", "call exec_command first")
     limit = int(max_output_bytes or cfg.section("bash")["max_output_bytes"])
-    if chars == "\u0003":
+    if chars in INTERRUPTS:
         try:
             os.killpg(os.getpgid(session.proc.pid), signal.SIGINT)
         except ProcessLookupError:

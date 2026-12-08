@@ -238,6 +238,13 @@ class ShellTests(unittest.TestCase):
         out3 = shell.write_stdin(self.cfg, session_id, "\u0003", timeout_ms=1000)
         self.assertIn("exit=", out3)
 
+    def test_write_stdin_accepts_literal_escape_for_sigint(self) -> None:
+        out = shell.exec_command(self.cfg, "sh -c 'while IFS= read -r l; do echo got:$l; done'")
+        session_id = out.split("session=", 1)[1].splitlines()[0].strip()
+        shell.write_stdin(self.cfg, session_id, "x\n", timeout_ms=1000)
+        out2 = shell.write_stdin(self.cfg, session_id, "\\u0003", timeout_ms=1500)
+        self.assertIn("exit=", out2)
+
     def test_write_stdin_unknown_session(self) -> None:
         with self.assertRaises(ToolError) as ctx:
             shell.write_stdin(self.cfg, "s-nope", "")
