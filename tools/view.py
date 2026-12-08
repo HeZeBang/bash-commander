@@ -78,8 +78,18 @@ def read_block(cfg: Config, path: str, line: int | None = None, symbol: str | No
     if not lines:
         return f"# {rel(cfg, target)} is empty"
     if symbol:
+        # Prefer a definition line: the same name also appears in call sites
+        # (e.g. `root_path.resolve()` inside load_config), and anchoring there
+        # would return the wrong block.
         wanted = re.compile(rf"\b{re.escape(symbol)}\b")
-        index = next((i for i, text in enumerate(lines) if wanted.search(text)), None)
+        index = None
+        for i, text in enumerate(lines):
+            match = SYMBOL_RE.match(text)
+            if match and match.group("name") == symbol:
+                index = i
+                break
+        if index is None:
+            index = next((i for i, text in enumerate(lines) if wanted.search(text)), None)
         if index is None:
             raise ToolError("not_found", f"symbol {symbol!r} not found in {rel(cfg, target)}")
     else:

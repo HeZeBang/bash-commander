@@ -267,6 +267,15 @@ class ViewTests(unittest.TestCase):
         self.assertIn("def two", out)
         self.assertIn("block lines", out)
 
+    def test_read_block_prefers_definition_over_call_site(self) -> None:
+        (Path(self.tmp.name) / "calls.py").write_text(
+            "def helper():\n    return 1\n\n\nvalue = helper()\n\n\ndef other():\n    return 2\n",
+            encoding="utf-8",
+        )
+        out = view.read_block(self.cfg, "calls.py", symbol="helper")
+        self.assertIn("def helper", out)
+        self.assertNotIn("def other", out)
+
     def test_read_block_by_line(self) -> None:
         out = view.read_block(self.cfg, "mod.py", line=3)
         self.assertIn("return 1", out)
