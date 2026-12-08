@@ -280,6 +280,26 @@ class ViewTests(unittest.TestCase):
         out = view.read_block(self.cfg, "mod.py", line=3)
         self.assertIn("return 1", out)
 
+    def test_read_block_top_level_def_is_its_own_block(self) -> None:
+        (Path(self.tmp.name) / "top.py").write_text(
+            "import os\n\n\ndef resolve(x):\n    return x\n\n\ndef other():\n    return 1\n",
+            encoding="utf-8",
+        )
+        out = view.read_block(self.cfg, "top.py", symbol="resolve")
+        self.assertIn("def resolve", out)
+        self.assertNotIn("import os", out)
+        self.assertNotIn("def other", out)
+
+    def test_read_block_method_stops_before_sibling(self) -> None:
+        (Path(self.tmp.name) / "cls.py").write_text(
+            "class A:\n    def one(self):\n        return 1\n\n    def two(self):\n        return 2\n",
+            encoding="utf-8",
+        )
+        out = view.read_block(self.cfg, "cls.py", symbol="two")
+        self.assertIn("def two", out)
+        self.assertNotIn("def one", out)
+        self.assertNotIn("class A", out)
+
     def test_repo_map_lists_files(self) -> None:
         out = view.repo_map(self.cfg)
         self.assertIn("mod.py", out.replace("\n", " ")) if "mod.py" in out else self.assertIn("files:", out)

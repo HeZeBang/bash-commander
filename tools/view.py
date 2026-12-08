@@ -94,28 +94,38 @@ def read_block(cfg: Config, path: str, line: int | None = None, symbol: str | No
             raise ToolError("not_found", f"symbol {symbol!r} not found in {rel(cfg, target)}")
     else:
         index = max(0, min(len(lines) - 1, int(line or 1) - 1))
-    target_line = lines[index]
-    indent = len(target_line) - len(target_line.lstrip())
+
+    def indent_of(text: str) -> int:
+        return len(text) - len(text.lstrip())
+
+    started_here = True
     start = index
     for i in range(index - 1, -1, -1):
         text = lines[i]
         if not text.strip():
             continue
-        current = len(text) - len(text.lstrip())
-        if current < indent:
+        if text.lstrip().startswith("@"):
             start = i
-            break
-        start = i
-    start_indent = len(lines[start]) - len(lines[start].lstrip())
-    end = len(lines) - 1
+            started_here = False
+            continue
+        current = indent_of(text)
+        if current < indent_of(lines[index]):
+            start = i
+            started_here = False
+        break
+
+    end = index
+    base = indent_of(lines[start])
     for i in range(index + 1, len(lines)):
         text = lines[i]
         if not text.strip():
+            end = i
             continue
-        current = len(text) - len(text.lstrip())
-        if current <= start_indent:
-            end = i - 1
+        if indent_of(text) <= base:
             break
+        end = i
+    while end > start and not lines[end].strip():
+        end -= 1
     body = _numbered(lines, start, end + 1)
     head = f"# {rel(cfg, target)} block lines {start + 1}-{end + 1} of {len(lines)}"
     return "\n".join([head, *body])
