@@ -1,0 +1,13 @@
+{
+  "root": "~/work",
+  "read": { "max_lines": 2000, "max_bytes": 49152 },
+  "grep": { "max_matches": 100, "max_files": 200 },
+  "find": { "limit": 200 },
+  "bash": { "timeout_s": 120, "max_output_bytes": 65536 },
+  "write": { "max_bytes": 2097152 },
+  "blocked_commands": [
+    "sudo", "su", "passwd", "mkfs", "dd", "fdisk", "parted", "mount",
+    "umount", "shutdown", "reboot", "poweroff", "iptables", "visudo",
+    "useradd", "userdel", "chsh"
+  ]
+}

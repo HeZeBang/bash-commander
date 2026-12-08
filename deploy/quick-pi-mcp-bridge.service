@@ -1,0 +1,21 @@
+[Unit]
+Description=bash-commander MCP (stdio -> streamable HTTP, loopback only)
+After=network.target
+
+[Service]
+Type=simple
+# Adjust the two paths if the checkout lives elsewhere.
+Environment=PATH=/home/zambar/.nvm/versions/node/v25.8.1/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=%h/.config/quick-pi-mcp/token.env
+ExecStart=/home/zambar/.nvm/versions/node/v25.8.1/bin/npx -y supergateway \
+    --stdio "python3 /home/zambar/work/bash-commander/server.py --root /home/zambar/work" \
+    --outputTransport streamableHttp \
+    --host 127.0.0.1 --port 8012 \
+    --streamableHttpPath /code \
+    --cors \
+    --healthEndpoint /healthz
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
