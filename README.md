@@ -87,6 +87,16 @@ curl -sS --noproxy '*' -H "Authorization: Bearer $TOKEN" \
      https://<host>.<tailnet>.ts.net/code | head -c 400
 ```
 
+## Smoke test
+
+```sh
+MCP_URL=https://<host>.<tailnet>.ts.net/code \
+MCP_TOKEN=$(cut -d= -f2 ~/.config/quick-pi-mcp/token.env) \
+python3 scripts/probe.py
+```
+
+It performs initialize → tools/list → read → ls → exec_command → write_stdin → outside_root and prints one line per step.
+
 ## Uninstall
 
 ```sh
