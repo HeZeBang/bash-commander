@@ -34,6 +34,11 @@ cd bash-commander
 
 `install.sh` writes `~/.config/quick-pi-mcp/{config.json,token.env}` (0700/0600), installs and starts `quick-pi-mcp-bridge.service`, and maps `https://<host>.<tailnet>.ts.net/code` to `127.0.0.1:8012` with `tailscale serve` (tailnet only — never Funnel).
 
+Two deployment details matter:
+
+- `tailscale serve --set-path /code` strips the prefix, so supergateway listens on `/` while the public URL stays `/code`.
+- The bridge runs `--stateful`: `exec_command`/`write_stdin` need the same MCP session, and the client must echo the `Mcp-Session-Id` header it gets from `initialize`.
+
 Add it in the MCP client:
 
 | Field | Value |

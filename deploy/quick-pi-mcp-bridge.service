@@ -4,16 +4,10 @@ After=network.target
 
 [Service]
 Type=simple
-# Adjust the two paths if the checkout lives elsewhere.
-Environment=PATH=/home/zambar/.nvm/versions/node/v25.8.1/bin:/usr/local/bin:/usr/bin:/bin
+# @NPX@/@PYTHON@/@REPO@/@ROOT@ are filled in by deploy/install.sh.
+Environment=PATH=@BINPATH@:/usr/local/bin:/usr/bin:/bin
 EnvironmentFile=%h/.config/quick-pi-mcp/token.env
-ExecStart=/home/zambar/.nvm/versions/node/v25.8.1/bin/npx -y supergateway \
-    --stdio "python3 /home/zambar/work/bash-commander/server.py --root /home/zambar/work" \
-    --outputTransport streamableHttp \
-    --host 127.0.0.1 --port 8012 \
-    --streamableHttpPath /code \
-    --cors \
-    --healthEndpoint /healthz
+ExecStart=@NPX@ -y supergateway --stdio "@PYTHON@ @REPO@/server.py --root @ROOT@" --outputTransport streamableHttp --stateful --host 127.0.0.1 --port 8012 --streamableHttpPath / --cors --healthEndpoint /healthz
 Restart=on-failure
 RestartSec=3
 
